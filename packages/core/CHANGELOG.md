@@ -1,0 +1,78 @@
+# @market-chart/core
+
+## 0.8.0
+
+### Minor Changes
+
+- caa894b: Canvas and colour settings. Core: `layout.backgroundGradient` (a gradient from top to bottom), `layout.border` (a line around the whole chart) and `watermark` (large faint text behind the first pane, up to three lines, cleaned with `safeText`, at most `MAX_WATERMARK_LENGTH` characters) are new options, all off by default, so charts are drawn exactly as before. `ChartApi.setStyleOverrides(overrides | null)` and `styleOverrides()` add a layer of look-only options on top of the application's (the canvas colours of the theme in `CANVAS_THEME_KEYS`, font size, gradient, border, grid and crosshair lines, pane separators, watermark, price scale margins and right offset); anything else is refused, `options()` and `theme()` return the result, and `applyOptions` and `setTheme` keep working underneath. UI: a new **Chart area** settings section (id `'canvas'`) sets the background (one colour or a gradient), grid, crosshair and its labels, axis text colour and size (with a contrast warning), pane separators, a line around the chart, a watermark (the symbol and interval, or the user's own text) and the margins. Colour presets (`ui.colorPresets`: list, current, save, apply, rename, remove, exportJson, importJson) keep the theme and canvas colours under a name; the built-in Dark and Light presets cannot be renamed or deleted, and every preset change can be undone in the dialog. Preferences version 5 gains `canvas` and `colorPresets` (at most 20, the chart's own). New settings field kind `text`, applied when the field is left. Checkboxes and radio buttons in the interface are drawn in its own colours (`.mc-ui-check`, `.mc-ui-radio`; tick and dot colour `--mc-ui-on-accent`), with the system controls in high-contrast mode. English, Persian and Arabic texts for all of it.
+- caa894b: Context menus for each part of the chart. The chart background, panes, candles and series, indicators, drawings, the price scale, the time axis and the legend each have their own entries: copy the price at the pointer, add a horizontal line there, lock the vertical crosshair line at a bar, maximise a pane, move the price scale to the other side, and for series, indicators and drawings hide or show, duplicate, move to another or a new pane, bring forward or send backward, lock and delete. The "… settings" entry opens the settings dialog at the section for what was clicked. Choices of one kind show as radio entries with a dot. Users show, hide and reorder entries for each target in the "Context menu" settings section (preferences `contextMenu.hiddenIn` and `contextMenu.order`); developers use `ui.contextMenu.remove`, `replace`, `restore`, `setHidden`, `setOrder`, `moveEntry` and `order` with a target kind, and `ui.locks`, `objectTarget` and `sortActions`. `ContextTargetKind` gains `legend`. Core adds `chart.paneSeries`, `chart.moveSeries`, `chart.lockCrosshairTime` and `chart.lockedCrosshairTime`. English, Persian and Arabic texts.
+- caa894b: Scale and time settings. Core: `localization.hourCycle` (`'h23'`, the default, or `'h12'` with AM/PM) and `localization.dateFormat` (`'default'`, as before, `'text'`, `'ymd'`, `'dmy'`, `'mdy'`) set the clock and date of the time axis and crosshair label; `layout.priceScaleSide: 'left'` swaps the two price scales without changing their ids and `'both'` draws the main scale on both sides, and context-menu events gain `priceScaleId` (the scale drawn on the clicked side). `setStyleOverrides` also takes `layout.priceScaleSide`, `localization.timeZone` / `hourCycle` / `dateFormat` and `timeScale.calendar` / `sessionBreaks` / `closedShading`, and `rightPriceScale.visible` / `leftPriceScale.visible`, and refuses unknown time zones. Series options `countdownVisible` and `countdownInterval` show the time left until the last bar closes under its last-price label, redrawn once a second only while shown. New exports: `createDateFormat` (now with calendar and numbering system), `DATE_FORMATS`, `HOUR_CYCLES`, `isTimeZone`. Defaults draw exactly as before. UI: a new **Scales and time** settings section (`'scales'`) sets the main price scale's auto scaling, mode, direction and place (right, left, both sides or hidden), the labels on the scales (the high/low, previous-close and indicator labels move here from the legend section, which is now called **Legend**), the countdown to bar close, the crosshair's axis labels, the time zone (application, exchange, this computer, UTC or a main market zone, named in the interface language), the session time zone (moved here from the Language section), a 24- or 12-hour clock, the date format, closed time on the axis, session breaks and closed-time shading. Preferences version 5 gains `scales`, cleaned value by value (`cleanScaleSettings`). The price- and time-axis menus save their auto scale, scale mode, invert, closed time, session break and shading choices into the same preferences, and **Axis settings…** opens the new section. The legend follows the chosen clock and date format. English, Persian and Arabic texts for all of it.
+- caa894b: Series style settings. Core: candlestick series gain `bodyVisible` and candlestick and bar series gain `colorByPreviousClose` (both off by default, so nothing changes); `SeriesApi.setStyleOverrides(overrides | null)` and `styleOverrides()` add a layer of options on top of the application's that can be removed again. UI: a new **Symbol** settings section (`'series'`) styles the main series for each chart type: candles (body, outline and wicks, each with a switch, colouring by the previous close), bars, hollow and other up/down candles, line (colour, width, solid/dashed/dotted, steps), area, baseline and columns, plus the last price line and label (colour following rise and fall or a fixed one, line style) and, when the `chartType` capability gives the new optional `setPriceSource`, the price source (`priceFromBar`: open, high, low, close, hl2, hlc3, ohlc4). The last price switches moved here from the legend section. Preferences version 5 gains `seriesStyle` and `recentColors`; every colour is checked (`#rgb`, `#rrggbb`, `rgb()`, `rgba()`; `isColor`, `parseColorValue`, `contrastRatio`) and anything else is dropped. New settings field kinds `color` (picker, code, opacity slider, recent colours, contrast warning) and `number` (optionally a slider previewed at most once a frame), `changed()` on fields and `ui.settings.rememberColor()`. Native controls in the interface follow its light or dark theme, and the legend names plugin chart types by the chart-type choice. English, Persian and Arabic texts for all of it, with percentages and numbers in the language's digits.
+
+### Patch Changes
+
+- cb743d1: Security review of the customisable settings. `layout.backgroundGradient` accepts only `#rgb`, `#rrggbb`, `rgb()` and `rgba()` colours, so a saved or imported chart layout can no longer make every frame throw. An area series whose gradient colours the canvas cannot read (for example from a saved theme) is drawn without its fill instead of breaking every frame. Importing preferences or colour presets refuses a file too large for them before reading it.
+
+## 0.7.0
+
+## 0.6.0
+
+## 0.5.0
+
+## 0.4.0
+
+### Minor Changes
+
+- 04ea34a: New package `@market-chart/overview` with views of many symbols at once and other views without a time axis: a market map (squarified treemap sized by market cap or volume, coloured by change, grouped by sector with drill-down), a heat map grid (equal tiles per symbol or per sector), a correlation matrix (pairwise correlation of returns aligned by time), an order-book depth chart (cumulative bids and asks around the mid price) and sparklines (`createSparkline`, or `drawSparkline` for many rows on one canvas). They share the charts' themes and translations (English, Persian and Arabic built in, mirrored right-to-left layouts, local digits, `i18n` to follow the interface), are keyboard accessible (arrow keys between items, Enter, Escape) with a live region and a hidden data table for screen readers, and have React components in `@market-chart/overview/react`. Layouts and computations (`squarify`, `gridLayout`, `correlationMatrix`, `depthLevels`, `sparklinePoints`, colour scales) are exported as pure functions.
+
+  Compare symbols: the core series option `rebase` measures a series on a percentage or indexed scale from its own first visible value, so a compared symbol starts at 0 % with the main one. `createCompare(chart)` in `@market-chart/charts` adds and removes comparisons (switching the scale to percentage and back), and `compareCapability(compare, load)` connects it to the interface: the header's "Compare symbol" button opens the symbol search in compare mode, and the legend lists each comparison with its value and a remove button (`compare.list`, `remove`, `subscribe`; `legend().comparisons`). Core also exports its canvas helpers (`canvas2dBackend`, `FrameScheduler`, `parseColor`, `contrastText`, `fontString`) for views like these.
+
+### Patch Changes
+
+- `CORE_VERSION` reports the package version again: it still said 0.1.0, so a plugin with `requires: { core: '^0.3.0' }` (or any range above 0.1) was refused. A repository test now keeps it in sync with package.json.
+
+## 0.3.0
+
+### Minor Changes
+
+- b7b6cfe: Non-Gregorian calendars: `localization.calendar` (`gregory` by default, `persian` for Solar Hijri, `islamic-umalqura` or `islamic-civil` for Hijri) sets the calendar of the time axis and crosshair dates, with year and month ticks at the calendar's own boundaries (a Persian month starts around the 21st of a Gregorian one). The UI has a Calendar setting (Language) that also applies to legend and panel dates; `i18n.formatDate` takes a `calendar` option and stays Gregorian by default, also for languages whose own default differs. Calendar dates come from `Intl`; a runtime without the calendar gets a clear error.
+- 13adcaf: Indicators in a Web Worker: `serveIndicators(self)` in the application's worker script and `createIndicatorWorker(worker).compute(type, bars, { params, session, volumeDelta, signal })` on the page, with the same result as `computeIndicator`. Bars go as typed-array columns and results come back as transferred typed arrays; requests are validated in the worker; custom indicators through `serveIndicators(self, { registry })`. `TradingSession.toSpec()` returns a session's plain description.
+
+## 0.2.0
+
+### Minor Changes
+
+- 664d8e8: Calendar time axis and session marks:
+
+  - `timeScale.calendar`: time runs evenly, so weekends, nights and other closed times take space (empty slots at the bar interval, detected automatically or set with `calendarStep`; gaps longer than `calendarMaxGapBars` are shortened). Turning it on or off keeps the view on the same dates.
+  - `timeScale().setSession(session)` with `sessionBreaks` (a dashed line where each session opens) and `closedShading` (a band over time outside trading hours, including pre- and after-market bars).
+  - UI: the time-axis menu has "Calendar time axis", and with a session "Session breaks" and "Shade outside trading hours"; the UI passes its session (in the user's chosen time zone) to the chart.
+
+- 6b53d7a: Exchange sessions and time zones:
+
+  - `createTradingSession({ hours, timeZone, holidays, specialHours })` describes exchange hours in the exchange's time zone (daylight saving, overnight sessions, lunch breaks, holidays, half days): `isOpen`, `tradingDay`, `sessionDay`, `periodKey`, `sessionsOf`, and `withTimeZone` to read the same hours in another zone. `resolveSessionTimeZone` turns a choice (`exchange`, `chart`, `local`, `application`) into a zone.
+  - Indicators: `IndicatorManager.setSession(session)`; VWAP, pivot points and CPR use trading days instead of UTC days. Definitions receive `create(params, context)` with `context.session`.
+  - Charts: `sessions(items, session)`, and `session` options for the market profile and session volume profiles (TPO periods count from the open, outside-hours bars are left out).
+  - Datafeed: the controller builds `session` from the symbol's `session` hours and `timezone` (`sessionChange` event, `session` option to override); `fillGaps` fills only trading hours and trading days; `datafeedSession(controller)` is a `ChartUi` session capability. `SymbolInfo.session` hours are now read in `timezone` (UTC when absent, as before).
+  - UI: a "Session time zone" setting (exchange, chart, this computer, or the application's `applicationTimeZone`); with a `session` capability the UI keeps the indicators' session in step. `ui.session()` returns it.
+
+- 07125ab: Usability fixes:
+
+  - Shortcuts match the physical key when the typed character does not name it: `Alt`+letter on macOS, Persian and Arabic keyboard layouts, `Shift`+digit (`KeyLike.code`, new `shortcutKeyOf`). The shortcut recorder stores the letter, not the character.
+  - Price actions are listed in the shortcut settings, with a sample price, when the `priceActions({ shortcuts: true })` feature is installed (new `PriceActions.sample()`).
+  - Several trading overlays on one `ChartUi` share the menu items, object-tree sections and "Trading" settings; each action runs on the overlay that drew the object it was opened on. They are removed with the last overlay.
+  - Crowded axis labels are thinned instead of stacked over the whole axis: one label per label height, the series' last value and the selected trading line first, with "+N" on the label that stands for the others. New price-line option `axisLabelPriority`; `layoutLabels` takes `{ thin, maxStack }` and returns `count`.
+  - An indicator moved to another pane is saved in `config()` as `pane` and moved back by `restore()`.
+  - Touch: drawings get larger handles after a touch, and holding a finger on a drawing or a trading line opens its context menu instead of moving it (with `interaction.touchContextMenu`). Plugins opt in through the new `ChartInputHandler.longPress`.
+  - All 44 built-in indicators have names in English, Persian and Arabic.
+
+## 0.1.1
+
+### Patch Changes
+
+- 13703f1: Fix timeline synchronisation: the view keeps its timestamps when bars are inserted or the latest series is shortened; indicators recompute after corrections of older bars (recent bars re-run only the tail) and drop values of bars that became whitespace; regression channels stay aligned when other series change the timeline and no longer slow realtime on large series; the datafeed loads and trims history by its own bars and avoids gaps from trims during page loads; restored views re-resolve their saved times. `dataChanged` now reports `update: { kind, time }`.
+
+
+---
+
+📡 daily picks: [https://194-242-56-10.sslip.io/m/gh](https://194-242-56-10.sslip.io/m/gh)
